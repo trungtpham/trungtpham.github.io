@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive research dashboard on robotic foundation models for physical intelligence.">
+  <title>Robotic Foundation Models · Research Dashboard</title>
+  <link rel="canonical" href="https://trungtpham.github.io/robotics-foundation-models/">
+  <meta property="og:title" content="Robotic Foundation Models for Physical Intelligence">
+  <meta property="og:description" content="Interactive research dashboard covering architectures, datasets, reinforcement learning, simulation, and evaluation.">
+  <meta property="og:url" content="https://trungtpham.github.io/robotics-foundation-models/">
+  <meta property="og:type" content="website">
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg:#f3f6fb; --surface:#ffffff; --surface2:#f8fafc; --text:#172033;
+      --muted:#667085; --line:#dfe5ee; --accent:#315bea; --accent2:#7c3aed;
+      --cyan:#0891b2; --green:#15803d; --amber:#b45309; --red:#b42318;
+      --shadow:0 12px 38px rgba(20,36,70,.09);
+      --radius:16px;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --bg:#0c111b; --surface:#141b27; --surface2:#101722; --text:#edf2f8;
+        --muted:#9aa7b9; --line:#2a3545; --accent:#7d9cff; --accent2:#b297ff;
+        --cyan:#50c7df; --green:#57d17d; --amber:#f1ad5b; --red:#ff8279;
+        --shadow:0 16px 50px rgba(0,0,0,.26);
+      }
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; color:var(--text); background:var(--bg); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; }
+    button { color:inherit; }
+    a { color:var(--accent); }
+    .app { display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh; }
+    .sidebar { position:sticky; top:0; height:100vh; padding:24px 18px; border-right:1px solid var(--line); background:var(--surface); overflow:auto; }
+    .brand { display:flex; gap:12px; align-items:center; padding:4px 8px 22px; }
+    .brand-mark { display:grid; place-items:center; width:40px; height:40px; color:white; font-weight:800; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 28%,transparent); }
+    .brand strong { display:block; font-size:14px; line-height:1.25; }
+    .brand span { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+    .nav-label { margin:10px 10px 7px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .nav { display:flex; flex-direction:column; gap:4px; }
+    .nav button { display:flex; gap:10px; align-items:center; width:100%; padding:10px 12px; border:0; border-radius:10px; background:transparent; cursor:pointer; text-align:left; }
+    .nav button:hover { background:var(--surface2); }
+    .nav button.active { color:var(--accent); background:color-mix(in srgb,var(--accent) 11%,transparent); font-weight:700; }
+    .nav .ico { width:20px; text-align:center; font-size:15px; }
+    .side-note { margin:22px 6px 0; padding:12px; color:var(--muted); background:var(--surface2); border:1px solid var(--line); border-radius:12px; font-size:11px; line-height:1.5; }
+    .main { min-width:0; }
+    .topbar { position:sticky; top:0; z-index:20; display:flex; gap:14px; align-items:center; min-height:68px; padding:12px clamp(18px,4vw,52px); background:color-mix(in srgb,var(--bg) 88%,transparent); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
+    .topbar-title { flex:1; min-width:0; }
+    .topbar-title strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+    .topbar-title span { color:var(--muted); font-size:11px; }
+    .global-search { width:min(320px,40vw); padding:9px 12px; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:10px; outline:none; }
+    .global-search:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
+    .site-return { flex:0 0 auto; padding:7px 10px; color:var(--muted); border:1px solid var(--line); border-radius:9px; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap; }
+    .site-return:hover { color:var(--accent); border-color:var(--accent); }
+    .content { max-width:1420px; margin:0 auto; padding:34px clamp(18px,4vw,52px) 70px; }
+    .panel { display:none; animation:enter .22s ease-out; }
+    .panel.active { display:block; }
+    @keyframes enter { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+    @media (prefers-reduced-motion:reduce) { * { animation:none!important; scroll-behavior:auto!important; } }
+    .eyebrow { color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:7px 0 12px; max-width:900px; font-size:clamp(31px,5vw,58px); line-height:1.02; letter-spacing:-.045em; }
+    .lede { max-width:850px; margin:0; color:var(--muted); font-size:clamp(15px,1.8vw,19px); line-height:1.6; }
+    .section-head { display:flex; gap:20px; align-items:flex-end; justify-content:space-between; margin-bottom:22px; }
+    .section-head h2 { margin:4px 0 0; font-size:clamp(25px,3vw,38px); letter-spacing:-.035em; }
+    .section-head p { max-width:680px; margin:8px 0 0; color:var(--muted); line-height:1.55; }
+    .grid { display:grid; gap:16px; }
+    .metrics { grid-template-columns:repeat(4,minmax(0,1fr)); margin:30px 0; }
+    .metric { padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .metric .value { font-size:28px; font-weight:800; letter-spacing:-.04em; }
+    .metric .label { margin-top:4px; color:var(--muted); font-size:12px; }
+    .cards3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .cards2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .card { padding:22px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .card h3 { margin:0 0 9px; font-size:17px; }
+    .card p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .tag { display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; font-size:10px; font-weight:750; background:var(--surface2); border:1px solid var(--line); }
+    .tag.open { color:var(--green); background:color-mix(in srgb,var(--green) 9%,transparent); }
+    .tag.closed { color:var(--amber); background:color-mix(in srgb,var(--amber) 10%,transparent); }
+    .tag.warn { color:var(--red); background:color-mix(in srgb,var(--red) 9%,transparent); }
+    .callout { margin-top:22px; padding:18px 20px; border-left:4px solid var(--accent); border-radius:0 12px 12px 0; background:color-mix(in srgb,var(--accent) 7%,var(--surface)); color:var(--muted); line-height:1.6; }
+    .callout strong { color:var(--text); }
+    .flow { display:grid; grid-template-columns:1fr 44px 1fr 44px 1fr; gap:8px; align-items:stretch; margin:26px 0; }
+    .flow-node { padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .flow-node b { display:block; margin-bottom:5px; }
+    .flow-node span { color:var(--muted); font-size:12px; line-height:1.45; }
+    .arrow { display:grid; place-items:center; color:var(--accent); font-size:24px; }
+    .tabs-inline { display:flex; gap:7px; flex-wrap:wrap; margin:18px 0; }
+    .tabs-inline button,.filterbar button { padding:7px 11px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:9px; cursor:pointer; }
+    .tabs-inline button.active,.filterbar button.active { color:white; background:var(--accent); border-color:var(--accent); }
+    .arch-detail { min-height:180px; }
+    .arch-detail h3 { font-size:21px; }
+    .proscons { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:16px; }
+    .proscons div { padding:14px; border-radius:11px; background:var(--surface2); border:1px solid var(--line); }
+    .proscons b { display:block; margin-bottom:7px; font-size:12px; }
+    .proscons ul { margin:0; padding-left:18px; color:var(--muted); font-size:12px; line-height:1.55; }
+    .table-tools { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin:16px 0; }
+    .table-tools input,.table-tools select { padding:9px 11px; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:9px; }
+    .table-tools input { flex:1; min-width:210px; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--shadow); }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th { position:sticky; top:0; z-index:1; padding:11px 13px; color:var(--muted); background:var(--surface2); border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+    td { padding:12px 13px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.45; }
+    tr:last-child td { border-bottom:0; }
+    tbody tr:hover { background:color-mix(in srgb,var(--accent) 4%,transparent); }
+    td strong { font-size:13px; }
+    .muted { color:var(--muted); }
+    .bar-list { display:flex; flex-direction:column; gap:13px; }
+    .bar-row { display:grid; grid-template-columns:155px minmax(120px,1fr) 90px; gap:12px; align-items:center; }
+    .bar-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700; }
+    .bar-track { height:12px; overflow:hidden; background:var(--surface2); border:1px solid var(--line); border-radius:999px; }
+    .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+    .bar-value { color:var(--muted); font:11px var(--font-mono,ui-monospace,monospace); text-align:right; }
+    .legend { margin-top:12px; color:var(--muted); font-size:10px; }
+    .benchmark-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr); gap:16px; }
+    .leader-card { display:grid; gap:10px; }
+    .leader-metric { display:flex; align-items:baseline; gap:10px; }
+    .leader-metric strong { font-size:34px; letter-spacing:-.04em; }
+    .leader-metric span { color:var(--muted); font-size:12px; }
+    .matrix { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:9px; }
+    .matrix-item { padding:13px; min-height:92px; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+    .matrix-item b { display:block; margin-bottom:6px; font-size:12px; }
+    .matrix-item span { color:var(--muted); font-size:11px; line-height:1.4; }
+    .agenda { counter-reset:item; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .agenda-item { position:relative; padding:18px 18px 18px 58px; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+    .agenda-item:before { counter-increment:item; content:counter(item); position:absolute; left:17px; top:17px; display:grid; place-items:center; width:28px; height:28px; color:white; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:9px; }
+    .agenda-item b { display:block; margin-bottom:4px; font-size:13px; }
+    .agenda-item span { color:var(--muted); font-size:11px; line-height:1.45; }
+    .report-tools { display:flex; gap:10px; align-items:center; margin-bottom:14px; }
+    .report-tools input { flex:1; padding:9px 11px; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:9px; }
+    #report { padding:26px clamp(16px,4vw,44px); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); font-size:14px; line-height:1.68; }
+    #report h1 { font-size:32px; }
+    #report h2 { margin-top:2.2em; padding-bottom:.35em; border-bottom:1px solid var(--line); font-size:23px; }
+    #report h3 { margin-top:1.8em; font-size:18px; }
+    #report p,#report li { max-width:92ch; }
+    #report table { display:block; overflow:auto; }
+    #report th,#report td { min-width:125px; border:1px solid var(--line); }
+    #report blockquote { margin:1.2em 0; padding:.15em 1em; color:var(--muted); border-left:4px solid var(--accent); }
+    #report code { padding:.12em .35em; background:var(--surface2); border-radius:4px; }
+    #report pre { overflow:auto; padding:14px; background:var(--surface2); border:1px solid var(--line); border-radius:8px; }
+    mark { padding:0 1px; color:#111; background:#ffe66d; border-radius:2px; }
+    .empty { padding:28px; color:var(--muted); text-align:center; }
+    .source-note { margin-top:20px; color:var(--muted); font-size:10px; line-height:1.5; }
+    @media(max-width:1000px) {
+      .metrics { grid-template-columns:repeat(2,1fr); }
+      .cards3 { grid-template-columns:1fr; }
+      .benchmark-layout,.cards2 { grid-template-columns:1fr; }
+      .matrix { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:760px) {
+      .app { display:block; }
+      .sidebar { position:sticky; z-index:30; top:0; width:100%; height:auto; padding:9px 12px; border-right:0; border-bottom:1px solid var(--line); overflow-x:auto; }
+      .brand,.nav-label,.side-note { display:none; }
+      .nav { flex-direction:row; width:max-content; }
+      .nav button { width:auto; white-space:nowrap; padding:8px 10px; }
+      .nav .ico { display:none; }
+      .topbar { top:51px; min-height:60px; padding:9px 16px; }
+      .topbar-title span { display:none; }
+      .global-search { width:44vw; }
+      .site-return { display:none; }
+      .content { padding:24px 16px 50px; }
+      .metrics { grid-template-columns:1fr 1fr; }
+      .flow { grid-template-columns:1fr; }
+      .arrow { transform:rotate(90deg); height:28px; }
+      .proscons,.agenda { grid-template-columns:1fr; }
+      .bar-row { grid-template-columns:110px 1fr 70px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">RF</div>
+      <div><strong>Physical Intelligence</strong><span>Research dashboard · Sep 2026</span></div>
+    </div>
+    <div class="nav-label">Explore</div>
+    <nav class="nav" aria-label="Dashboard sections">
+      <button class="active" data-tab="overview"><span class="ico">◉</span>Overview</button>
+      <button data-tab="architecture"><span class="ico">⌘</span>Architectures</button>
+      <button data-tab="models"><span class="ico">◆</span>Model landscape</button>
+      <button data-tab="data"><span class="ico">▦</span>Datasets</button>
+      <button data-tab="benchmarks"><span class="ico">↗</span>Benchmarks</button>
+      <button data-tab="agenda"><span class="ico">◎</span>Research agenda</button>
+      <button data-tab="report"><span class="ico">≡</span>Full report</button>
+    </nav>
+    <div class="side-note"><b>Evidence policy</b><br>Primary papers, official repositories, model cards, and benchmark sites. Vendor claims are separated from reproducible evidence.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title"><strong id="current-title">Overview</strong><span>Robotic foundation models for physical intelligence</span></div>
+      <a class="site-return" href="../" aria-label="Back to Trung Pham's home page">Trung Pham ↗</a>
+      <input class="global-search" id="global-search" type="search" placeholder="Find a model or topic…" aria-label="Find a model or topic">
+    </header>
+
+    <div class="content">
+      <section class="panel active" data-panel="overview">
+        <div class="eyebrow">Landscape report · 2026</div>
+        <h1>Robots are getting foundation models. The stack matters more than the label.</h1>
+        <p class="lede">An interactive map of the architectures, data engines, open and closed systems, reinforcement learning, simulation, and evaluation shaping physical intelligence.</p>
+        <div class="grid metrics">
+          <div class="metric"><div class="value">3</div><div class="label">distinct model layers: reasoner, policy, world model</div></div>
+          <div class="metric"><div class="value">12</div><div class="label">substantially open model families reviewed</div></div>
+          <div class="metric"><div class="value">1M+</div><div class="label">episodes in the largest public robot corpora</div></div>
+          <div class="metric"><div class="value">77</div><div class="label">primary and official source links</div></div>
+        </div>
+        <div class="grid cards3">
+          <article class="card"><span class="tag open">Architecture</span><h3 style="margin-top:12px">The two-speed VLA</h3><p>A pretrained vision-language backbone supplies semantics while a smaller diffusion or flow expert produces high-rate continuous action chunks.</p></article>
+          <article class="card"><span class="tag open">Data</span><h3 style="margin-top:12px">Deployment is the moat</h3><p>Public pretraining can create a strong base. Failures, corrections, interventions, and success labels from deployment create durable advantage.</p></article>
+          <article class="card"><span class="tag warn">Evaluation</span><h3 style="margin-top:12px">No universal leaderboard</h3><p>Hardware, adaptation data, preprocessing, reset rules, and task distributions differ too much for a single transitive ranking.</p></article>
+        </div>
+        <div class="flow" aria-label="Physical intelligence stack">
+          <div class="flow-node"><b>Reason and plan</b><span>Language, spatial understanding, memory, tools, task decomposition · roughly 0.1–2 Hz</span></div>
+          <div class="arrow">→</div>
+          <div class="flow-node"><b>Perceive and act</b><span>Closed-loop VLA action chunks conditioned on images, state, and goals · roughly 1–10 Hz</span></div>
+          <div class="arrow">→</div>
+          <div class="flow-node"><b>Stabilize and protect</b><span>Torque, balance, collision response, impedance, and hard safety limits · 50–1,000+ Hz</span></div>
+        </div>
+        <div class="callout"><strong>Bottom line:</strong> the field is moving from behavior cloning alone toward heterogeneous pretraining followed by deployment-driven corrections, learned rewards, and reinforcement learning. But useful progress is measured by acquisition speed, reliability, recovery, and human labor—not one simulation score.</div>
+      </section>
+
+      <section class="panel" data-panel="architecture">
+        <div class="section-head"><div><div class="eyebrow">Model design</div><h2>Architecture patterns</h2><p>Select a family to compare its action representation, strengths, failure modes, and representative systems.</p></div></div>
+        <div class="tabs-inline" id="arch-tabs"></div>
+        <article class="card arch-detail" id="arch-detail"></article>
+        <div class="section-head" style="margin-top:34px"><div><h2 style="font-size:26px">Cross-embodiment transfer</h2><p>The same policy must reconcile morphology, coordinate frames, cameras, action dimensions, and control rates.</p></div></div>
+        <div class="matrix">
+          <div class="matrix-item"><b>Relative EEF actions</b><span>Express movement as deltas from current pose; GR00T N1.7 uses this to align human and robot motion.</span></div>
+          <div class="matrix-item"><b>Embodiment prompts</b><span>Learn small domain-specific tokens; X-VLA adapts hardware while freezing most weights.</span></div>
+          <div class="matrix-item"><b>Shared padded spaces</b><span>Map variable robot states and actions into a maximum-dimensional vector with masks.</span></div>
+          <div class="matrix-item"><b>Latent actions</b><span>Learn unlabeled motion abstractions from video, then ground them to a target controller.</span></div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="models">
+        <div class="section-head"><div><div class="eyebrow">Open and proprietary</div><h2>Model landscape</h2><p>“Open” is artifact-specific: weights, inference code, fine-tuning, pretraining recipe, data, and license can differ.</p></div></div>
+        <div class="table-tools">
+          <input id="model-search" type="search" placeholder="Search model, architecture, organization…">
+          <select id="model-open"><option value="all">All availability</option><option value="open">Open / reproducible</option><option value="closed">Closed / limited</option></select>
+          <select id="model-type"><option value="all">All types</option><option value="VLA">VLA</option><option value="Hierarchy">Hierarchy</option><option value="World model">World model</option><option value="Reasoner">Reasoner</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>System</th><th>Type</th><th>Architecture / data</th><th>Availability</th><th>Why it matters</th></tr></thead><tbody id="model-body"></tbody></table></div>
+        <p class="source-note">Availability is a research-oriented classification, not legal advice. Underlying backbone and dataset licenses may impose additional conditions.</p>
+      </section>
+
+      <section class="panel" data-panel="data">
+        <div class="section-head"><div><div class="eyebrow">Training substrate</div><h2>Dataset landscape</h2><p>Episode count is shown on a logarithmic scale. Scale alone does not capture task entropy, failures, sensor quality, or deployment diversity.</p></div></div>
+        <div class="grid cards2">
+          <article class="card"><h3>Public corpus scale</h3><div class="bar-list" id="dataset-bars"></div><div class="legend">Log₁₀ episode scale. “1M+” datasets are displayed at one million for comparison.</div></article>
+          <article class="card"><h3>What quality actually means</h3><div class="matrix" style="grid-template-columns:1fr 1fr">
+            <div class="matrix-item"><b>Coverage</b><span>Tasks, scenes, objects, embodiments, operators, and rare states.</span></div>
+            <div class="matrix-item"><b>Precision</b><span>Calibration, timestamps, action-state alignment, and sensor integrity.</span></div>
+            <div class="matrix-item"><b>Outcomes</b><span>Failures, near misses, recovery, progress, interventions, and success labels.</span></div>
+            <div class="matrix-item"><b>Rights</b><span>Commercial use, redistribution, human privacy, and derivative models.</span></div>
+          </div></article>
+        </div>
+        <div class="table-tools"><input id="data-search" type="search" placeholder="Filter datasets…"></div>
+        <div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Scale</th><th>Coverage</th><th>Primary value</th><th>Caveats</th></tr></thead><tbody id="data-body"></tbody></table></div>
+      </section>
+
+      <section class="panel" data-panel="benchmarks">
+        <div class="section-head"><div><div class="eyebrow">Evaluation</div><h2>Benchmarks and reported leaders</h2><p>Choose a benchmark to inspect its metric and selected aggregated results. Scores across benchmarks are intentionally not normalized into one ranking.</p></div></div>
+        <div class="tabs-inline" id="benchmark-tabs"></div>
+        <div class="benchmark-layout">
+          <article class="card"><h3 id="chart-title">Reported results</h3><div class="bar-list" id="benchmark-bars"></div><div class="legend" id="chart-note"></div></article>
+          <article class="card leader-card">
+            <span class="tag warn">Interpret locally</span>
+            <div><h3 id="bench-name" style="margin-top:12px"></h3><p id="bench-desc"></p></div>
+            <div class="leader-metric"><strong id="bench-leader"></strong><span id="bench-metric"></span></div>
+            <p id="bench-warning"></p>
+          </article>
+        </div>
+        <div class="callout"><strong>Reproducibility warning:</strong> the 2026 manipulation benchmark audit found shortcut solvability, weak statistical significance, overfitting, and data-source dependence. vla-eval also surfaced hidden preprocessing, normalization, and termination requirements.</div>
+        <div class="matrix" style="margin-top:24px">
+          <div class="matrix-item"><b>RoboArena</b><span>Distributed, real-world, double-blind A/B evaluation on the DROID platform.</span></div>
+          <div class="matrix-item"><b>vla-eval</b><span>Unified evaluation harness across 16+ simulation benchmarks.</span></div>
+          <div class="matrix-item"><b>RoboDojo</b><span>Unified sim-and-real evaluation across generalization, precision, horizon, and memory.</span></div>
+          <div class="matrix-item"><b>SafeVLA-Bench</b><span>Tracks task performance together with safety behavior.</span></div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="agenda">
+        <div class="section-head"><div><div class="eyebrow">What comes next</div><h2>Research agenda</h2><p>The bottlenecks that matter after scaling vision-language backbones.</p></div></div>
+        <div class="agenda" id="agenda-list"></div>
+        <div class="section-head" style="margin-top:34px"><div><h2 style="font-size:26px">Recommended open stack</h2></div></div>
+        <div class="grid cards3">
+          <article class="card"><h3>Fast iteration</h3><p>LeRobot + SmolVLA + ManiSkill. Low-cost hardware and short training loops for architecture and data experiments.</p></article>
+          <article class="card"><h3>General manipulation</h3><p>π0.5/openpi or OpenVLA-OFT, evaluated through vla-eval and target-platform real trials.</p></article>
+          <article class="card"><h3>Humanoid / bimanual</h3><p>GR00T N1.7 or MolmoAct2 with Isaac Lab, RoboTwin, real intervention collection, and hard safety control.</p></article>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="report">
+        <div class="section-head"><div><div class="eyebrow">Source document</div><h2>Full research report</h2><p>The complete 6,000+ word analysis with 77 source links.</p></div></div>
+        <div class="report-tools"><input id="report-search" type="search" placeholder="Search inside the full report…"><span class="muted" id="report-count"></span></div>
+        <article id="report">Loading report…</article>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA = {
+  architectures: [
+    {id:'tokens',label:'Discrete tokens',title:'Autoregressive action tokens',body:'Actions are quantized and predicted like language tokens. RT-1, RT-2, OpenVLA, and π0-FAST reuse mature next-token infrastructure.',pros:['Unified sequence objective','Simple cross-entropy training','Natural fit with VLMs'],cons:['Quantization error','Sequential decoding latency','Weak continuous geometry']},
+    {id:'continuous',label:'Parallel continuous',title:'Continuous regression and action chunks',body:'The policy predicts a future action window in parallel, typically under L1 or related regression losses. OpenVLA-OFT demonstrates the latency and quality gains of this recipe.',pros:['Low inference latency','Simple deployment','High-frequency control'],cons:['Can average multimodal behaviors','Sensitive to chunk/execution horizon','Often needs target adaptation']},
+    {id:'flow',label:'Diffusion / flow',title:'Generative continuous action experts',body:'A semantic backbone conditions a diffusion Transformer or flow-matching expert that generates temporally correlated action chunks. This is the current dominant frontier pattern.',pros:['Multimodal trajectories','Smooth temporal chunks','Separation of semantics and control'],cons:['Iterative sampling cost','Chunk-boundary tuning','More complex training']},
+    {id:'hierarchy',label:'Dual-system',title:'Slow reasoning, fast control',body:'A low-frequency planner or VLM generates a subgoal or latent that conditions a high-rate visuomotor policy. Figure Helix, GR00T, Skild Brain, and Gemini Robotics use variants of this idea.',pros:['Long-horizon decomposition','Whole-body control','Modular safety and recovery'],cons:['Planner-controller mismatch','Compounded errors','Harder end-to-end credit assignment']},
+    {id:'world',label:'World models',title:'Predict before acting',body:'World or action models predict future frames, latent states, or task values. They support representation learning, planning, synthetic data, and evaluation.',pros:['Physical anticipation','Counterfactual planning','Self-supervised learning'],cons:['Compounding prediction error','High compute','Video quality may not imply control utility']}
+  ],
+  models: [
+    ['RT-1 / RT-1-X','VLA','EfficientNet + TokenLearner + causal Transformer; discrete actions; cross-embodiment RT-1-X','open','Seminal scalable robot Transformer'],
+    ['Octo','VLA','27M/93M Transformer diffusion policy; 800k OXE episodes','open','Compact, modular adaptation baseline'],
+    ['OpenVLA / OFT','VLA','7B Prismatic VLM; discrete base, parallel continuous OFT','open','Canonical open VLA and strong fine-tuning recipe'],
+    ['CogACT','VLA','DINOv2 + SigLIP + Llama-2 + diffusion action Transformer','open','Clean componentized cognition/action design'],
+    ['RDT-1B','VLA','Diffusion Transformer; 64-action horizon; 1M+ mixed episodes','open','Open bimanual diffusion foundation policy'],
+    ['π0 / π0-FAST / π0.5','VLA','PaliGemma-family VLM + flow expert or FAST tokenizer; 10k+ robot hours claimed','open','Broadly used open adaptation stack'],
+    ['SmolVLA','VLA','450M SmolVLM2 + flow action expert; community data','open','Consumer-hardware accessibility'],
+    ['GR00T N1.7','Hierarchy','Cosmos-Reason2/Qwen3-VL + flow DiT; robot, sim, and human video','open','Open humanoid-oriented production stack'],
+    ['X-VLA','VLA','0.9B flow Transformer with embodiment soft prompts','open','Efficient cross-embodiment adaptation'],
+    ['MolmoAct2','Hierarchy','Molmo2-ER backbone + flow expert; reasoning and bimanual data','open','Unusually complete open release'],
+    ['LingBot-VLA 2.0','VLA','Shared cross-embodiment policy across multiple robot forms','open','Large controlled multi-platform evaluation'],
+    ['Xiaomi-Robotics-1','VLA','5B-class model; 100k+ real-robot hours claimed','open','Extreme data scale and mobile manipulation'],
+    ['Gemini Robotics 2','Hierarchy','VLA + ER reasoner + on-device variant; whole-body control','closed','Strong integrated reasoning and dexterity evidence'],
+    ['Figure Helix / Helix-02','Hierarchy','7B VLM System 2 + latent-conditioned visuomotor System 1','closed','Full upper-body and multi-robot control'],
+    ['Skild Brain / S1','Hierarchy','Omni-bodied policy; in-context learning from video demonstrations','closed','Long-horizon one-shot task specification'],
+    ['π*0.6 / RECAP','VLA','Advantage-conditioned VLA using demonstrations, experience, and interventions','closed','Representative real-world VLA RL'],
+    ['Covariant RFM-1','Reasoner','Commercial multimodal warehouse foundation model','closed','Large private deployment data flywheel'],
+    ['1X Redwood / 1XWM','World model','Home-humanoid policy plus future-video and value prediction','closed','World-model-based policy evaluation'],
+    ['Tesla Optimus stack','Hierarchy','Vision, multimodal foundation models, world modeling, onboard control','closed','Potential fleet-scale vertical integration']
+  ],
+  datasets: [
+    ['Open X-Embodiment','~1M episodes','22 robots · 21 institutions · 527 skills','Canonical cross-embodiment corpus and RLDS standard','Heterogeneous quality, controls, cameras, and rights',1000000],
+    ['AgiBot World','1,001,552 trajectories','100+ robots/scenarios · 217 tasks · bimanual humanoid','Scale, dexterous hands, visuotactile and standardized collection','Vendor-platform concentration; some noncommercial terms',1001552],
+    ['RDT pretraining mix','1M+ episodes','46 public and collected datasets','Large open diffusion-policy recipe','Complex mixture and embodiment normalization',1000000],
+    ['RT-1','130k episodes','13 mobile manipulators · 700+ tasks','Seminal fleet data scaling evidence','One platform family; data only partly open',130000],
+    ['RoboMIND','107k trajectories','479 tasks · 4 embodiments · dexterous hands','Broad task vocabulary and embodiment mix','More standardized than wild-scene data',107000],
+    ['DROID','76k trajectories / 350 h','564 scenes · 86 tasks · distributed Franka','Real scene diversity and reproducible hardware','Single principal arm embodiment; 1.7 TB',76000],
+    ['BridgeData V2','60,096 trajectories','24 environments · low-cost WidowX','Widely used real manipulation corpus','Narrower embodiment and environment family',60096],
+    ['AgiBot RL 2026','11,430 trajectories','14 tasks · rollouts, failures, corrections','Rare public experience and intervention data','Early and much smaller than demo corpora',11430]
+  ],
+  benchmarks: {
+    LIBERO:{desc:'Tabletop multitask and lifelong transfer across Spatial, Object, Goal, and Long suites.',metric:'average success',leader:'99.1%',warning:'Near saturation; highly sensitive to implementation and weak proxy for real-world generality.',rows:[['SimpleVLA-RL',99.1],['Mixture of Horizons',99.0],['SaiVLA-0',99.0],['VLA-Adapter Pro',98.5],['ImageWAM',98.4]],unit:'%'},
+    CALVIN:{desc:'Long-horizon language-conditioned manipulation measured by consecutive task completion.',metric:'average chain length / 5',leader:'4.53',warning:'Constrained simulated world; block-pose changes can sharply reduce performance.',rows:[['Flower',4.53],['VLA-Adapter Pro',4.50],['x-VLA',4.43],['UniVLA',4.41],['LLaDA-VLA',4.01]],unit:''},
+    RoboTwin:{desc:'Bimanual manipulation with domain randomization and dual-arm tasks.',metric:'Easy success',leader:'93.2%',warning:'Task and protocol version matter; simulation success does not establish real transfer.',rows:[['ImageWAM',93.2],['VLAct',92.5],['RotVLA',89.6],['Qwen-VLA-Instruct',86.1],['x-VLA',70.0]],unit:'%'},
+    VLABench:{desc:'World knowledge, implicit intent, and long-horizon language-conditioned manipulation.',metric:'average success',leader:'51.0%',warning:'Harder semantic benchmark; reported results still mix different implementations.',rows:[['x-VLA',51.0],['π0',29.4],['π0.5',24.6],['π0-FAST',22.4]],unit:'%'},
+    BEHAVIOR:{desc:'Human-grounded household activities in realistic simulation.',metric:'average progress',leader:'26.3%',warning:'Low absolute progress is informative: long-horizon household autonomy remains unsolved.',rows:[['GR00T N1.6',26.3],['π0.5',11.3]],unit:'%'}
+  },
+  agenda: [
+    ['Embodiment tokenization','Represent morphology, kinematics, and dynamics without hand-built adapters.'],
+    ['Action semantics','Find the equivalent of a strong tokenizer for continuous contact-rich motion.'],
+    ['Persistent memory','Remember object state, failures, tools, and user preferences over days.'],
+    ['Useful world models','Optimize prediction objectives for closed-loop control, not video aesthetics.'],
+    ['Tactile pretraining','Standardize touch and force data across hands, grippers, and sensor layouts.'],
+    ['Safe exploration','Choose informative actions while bounding physical risk and damage.'],
+    ['Reward reliability','Detect real completion, near misses, visual shortcuts, and adversarial states.'],
+    ['Long-horizon credit','Connect late failure to early setup and planning decisions.'],
+    ['Recovery behavior','Make diagnosis, undoing, retrying, and asking for help first-class tasks.'],
+    ['Honest scaling laws','Measure capability against task entropy and deployment feedback, not hours alone.'],
+    ['Evaluation economics','Scale blind, reproducible real-world tests without prohibitive labor.'],
+    ['Adaptive certification','Validate systems whose models, data, and environment keep changing.']
+  ]
+};
+
+const titles={overview:'Overview',architecture:'Architectures',models:'Model landscape',data:'Datasets',benchmarks:'Benchmarks',agenda:'Research agenda',report:'Full report'};
+const q=s=>document.querySelector(s), qa=s=>Array.from(document.querySelectorAll(s));
+
+function showTab(name) {
+  name=({architectures:'architecture',datasets:'data'})[name]||name;
+  if(!titles[name]) name='overview';
+  qa('.panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===name));
+  qa('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  q('#current-title').textContent=titles[name];
+  history.replaceState(null,'','#'+name);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+qa('.nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+function renderArch(selected) {
+  const tabs=q('#arch-tabs'); tabs.innerHTML='';
+  DATA.architectures.forEach(a=>{ const b=document.createElement('button'); b.textContent=a.label; b.className=a.id===selected?'active':''; b.onclick=()=>renderArch(a.id); tabs.appendChild(b); });
+  const a=DATA.architectures.find(x=>x.id===selected)||DATA.architectures[0];
+  const root=q('#arch-detail'); root.innerHTML='';
+  const h=document.createElement('h3'); h.textContent=a.title;
+  const p=document.createElement('p'); p.textContent=a.body;
+  const pc=document.createElement('div'); pc.className='proscons';
+  [['Strengths',a.pros],['Tradeoffs',a.cons]].forEach(group=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent=group[0]; const ul=document.createElement('ul'); group[1].forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)}); d.append(b,ul);pc.appendChild(d);});
+  root.append(h,p,pc);
+}
+
+function availability(v){ return v==='open'?'<span class="tag open">Open / reproducible</span>':'<span class="tag closed">Closed / limited</span>'; }
+function renderModels() {
+  const term=q('#model-search').value.toLowerCase(), openness=q('#model-open').value, type=q('#model-type').value;
+  const rows=DATA.models.filter(r=>(openness==='all'||r[3]===openness)&&(type==='all'||r[1]===type)&&r.join(' ').toLowerCase().includes(term));
+  q('#model-body').innerHTML=rows.length?rows.map(r=>'<tr><td><strong>'+r[0]+'</strong></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+availability(r[3])+'</td><td>'+r[4]+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No matching models.</td></tr>';
+}
+
+function renderDatasets() {
+  const term=q('#data-search').value.toLowerCase();
+  const rows=DATA.datasets.filter(r=>r.join(' ').toLowerCase().includes(term));
+  q('#data-body').innerHTML=rows.length?rows.map(r=>'<tr><td><strong>'+r[0]+'</strong></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No matching datasets.</td></tr>';
+  const max=Math.log10(Math.max(...DATA.datasets.map(r=>r[5])));
+  q('#dataset-bars').innerHTML=DATA.datasets.map(r=>'<div class="bar-row"><span class="bar-name" title="'+r[0]+'">'+r[0]+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+((Math.log10(r[5])/max)*100).toFixed(1)+'%"></span></span><span class="bar-value">'+r[1].split(' ')[0]+'</span></div>').join('');
+}
+
+function renderBenchmark(name) {
+  const tabs=q('#benchmark-tabs'); tabs.innerHTML='';
+  Object.keys(DATA.benchmarks).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=k===name?'active':'';b.onclick=()=>renderBenchmark(k);tabs.appendChild(b);});
+  const d=DATA.benchmarks[name], max=Math.max(...d.rows.map(r=>r[1]));
+  q('#chart-title').textContent=name+' · '+d.metric;
+  q('#benchmark-bars').innerHTML=d.rows.map(r=>'<div class="bar-row"><span class="bar-name" title="'+r[0]+'">'+r[0]+'</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+((r[1]/max)*100).toFixed(1)+'%"></span></span><span class="bar-value">'+r[1]+d.unit+'</span></div>').join('');
+  q('#chart-note').textContent='Selected results reported by the community VLA Leaderboard on 2026-09-29; verify against original papers before comparison.';
+  q('#bench-name').textContent=name; q('#bench-desc').textContent=d.desc; q('#bench-leader').textContent=d.leader; q('#bench-metric').textContent=d.metric; q('#bench-warning').textContent=d.warning;
+}
+
+function renderAgenda(){ q('#agenda-list').innerHTML=DATA.agenda.map(r=>'<div class="agenda-item"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join(''); }
+
+let reportOriginal='';
+fetch('robotic-foundation-models-physical-intelligence-2026.md').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(md=>{q('#report').innerHTML=marked.parse(md,{gfm:true});q('#report').querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});reportOriginal=q('#report').innerHTML}).catch(e=>q('#report').innerHTML='<p class="empty">Could not load report: '+e.message+'</p>');
+
+function highlightReport(term){
+  if(!reportOriginal)return;
+  const root=q('#report');root.innerHTML=reportOriginal;root.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+  if(!term){q('#report-count').textContent='';return}
+  const escaped=term.replace(/[.*+?^$()|[\]\\]/g,'\\$&'), re=new RegExp(escaped,'gi'), walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);let count=0;
+  nodes.forEach(node=>{if(['SCRIPT','STYLE','MARK'].includes(node.parentElement&&node.parentElement.tagName))return;const found=node.nodeValue.match(re);if(!found)return;count+=found.length;const frag=document.createDocumentFragment();let last=0;node.nodeValue.replace(re,(m,offset)=>{frag.append(node.nodeValue.slice(last,offset));const mark=document.createElement('mark');mark.textContent=m;frag.append(mark);last=offset+m.length});frag.append(node.nodeValue.slice(last));node.replaceWith(frag)});
+  q('#report-count').textContent=count+' '+(count===1?'match':'matches');root.querySelector('mark')?.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+q('#model-search').addEventListener('input',renderModels); q('#model-open').addEventListener('change',renderModels); q('#model-type').addEventListener('change',renderModels);
+q('#data-search').addEventListener('input',renderDatasets);
+let rt; q('#report-search').addEventListener('input',e=>{clearTimeout(rt);rt=setTimeout(()=>highlightReport(e.target.value.trim()),160)});
+q('#global-search').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const term=e.target.value.trim();if(!term)return;showTab('models');q('#model-search').value=term;renderModels()});
+
+renderArch('flow'); renderModels(); renderDatasets(); renderBenchmark('LIBERO'); renderAgenda(); showTab(location.hash.slice(1)||'overview');
+</script>
+</body>
+</html>
