@@ -39,6 +39,6 @@ git push
 
 - Typography: Instrument Serif (hero name), Inter (body), JetBrains Mono (dates, venues, link tags). Loaded from Google Fonts.
 - Accent color: NVIDIA green (`#76B900`), used sparingly — name highlight, link hover underline, the favicon.
-- Auto light/dark with system-preference default and a manual toggle (preference is saved to `localStorage`).
+- Light theme by default with a manual dark-mode toggle (preference is saved to `localStorage`).
 - ~720 px reading column, generous whitespace, fully responsive.
 - The two pages duplicate the header/footer markup — that's intentional; with only two pages it's far simpler than introducing a templating system.
