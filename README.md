@@ -1,6 +1,6 @@
 # trungtpham.github.io
 
-Personal site of Trung Pham — Principal Research Scientist at NVIDIA Cosmos Lab.
+Personal site of Trung Pham — Head of General Physical Intelligence Research at Hyundai.
 
 Plain HTML + CSS. No build step, no frameworks, no Jekyll. The whole site is two pages, one stylesheet, and a few lines of JavaScript for the dark-mode toggle.
 

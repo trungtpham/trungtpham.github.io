@@ -79,7 +79,7 @@ else
   COMMIT_MSG="Refresh personal site
 
 - Replace AcademicPages Jekyll setup with a minimal hand-written HTML/CSS site
-- Update affiliation: NVIDIA Cosmos Lab (Principal Research Scientist)
+- Update affiliation: Hyundai (Head of General Physical Intelligence Research)
 - New News, Awards, Publications sections"
   git commit -m "$COMMIT_MSG"
 fi
