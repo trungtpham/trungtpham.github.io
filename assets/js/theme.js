@@ -16,9 +16,9 @@
     }
   }
 
-  // Site defaults to dark; users can override via the toggle (persisted).
+  // Site defaults to light; users can override via the toggle (persisted).
   btn.addEventListener('click', function () {
-    var current = root.getAttribute('data-theme') || 'dark';
+    var current = root.getAttribute('data-theme') || 'light';
     setTheme(current === 'dark' ? 'light' : 'dark', true);
   });
 })();
