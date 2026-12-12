@@ -206,6 +206,17 @@
       .site-bar { flex-wrap: wrap; padding: .7rem 1rem 0; }
     }
 
+    @media screen {
+      .page, .site-bar { max-width: 1440px; padding-left: 1.5rem; padding-right: 1.5rem; }
+      .page { padding-top: 3.5rem; }
+    }
+    @media screen and (max-width: 640px) {
+      .hdr, .row, .pub { grid-template-columns: 1fr; }
+      .hdr .meta { text-align: left; }
+      .page { padding-top: 2rem; }
+      .page a { overflow-wrap: anywhere; }
+    }
+
     @page { size: Letter; margin: 0.55in 0.6in 0.55in; }
     @media print {
       html, body { background: #ffffff; }
