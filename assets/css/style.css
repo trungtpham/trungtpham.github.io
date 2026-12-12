@@ -452,3 +452,15 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Technical blog ---------- */
+.blog-posts { margin-top: 2.5rem; }
+.blog-post { padding: 1.75rem 0; border-top: 1px solid var(--border-soft); }
+.blog-post h2 { font-size: 1.35rem; line-height: 1.4; margin: .6rem 0; }
+.blog-post p { color: var(--text-muted); }
+.blog-post .pub-venue { color: var(--text-subtle); margin-top: 0; }
+
+@media (max-width: 640px) {
+  .nav { flex-wrap: wrap; gap: .75rem; }
+  .nav-links { flex-wrap: wrap; gap: .65rem 1rem; }
+}

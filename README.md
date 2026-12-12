@@ -2,7 +2,7 @@
 
 Personal site of Trung Pham — Head of General Physical Intelligence Research at Hyundai.
 
-Plain HTML + CSS. No build step, no frameworks, no Jekyll. The whole site is two pages, one stylesheet, and a few lines of JavaScript for the dark-mode toggle.
+Plain HTML + CSS. No build step, no frameworks, no Jekyll. The site uses standalone pages, a shared stylesheet, and a few lines of JavaScript for the dark-mode toggle.
 
 ## Preview locally
 
@@ -30,6 +30,7 @@ git push
 |---|---|
 | Bio, news, contact pills | `index.html` |
 | Publications | `publications.html` |
+| Technical blog listing (newest first) | `blog.html` |
 | Colors, typography, spacing | `assets/css/style.css` |
 | Dark-mode toggle behavior | `assets/js/theme.js` |
 | Favicon | `assets/img/favicon.svg` |
@@ -41,4 +42,4 @@ git push
 - Accent color: NVIDIA green (`#76B900`), used sparingly — name highlight, link hover underline, the favicon.
 - Light theme by default with a manual dark-mode toggle (preference is saved to `localStorage`).
 - ~720 px reading column, generous whitespace, fully responsive.
-- The two pages duplicate the header/footer markup — that's intentional; with only two pages it's far simpler than introducing a templating system.
+- The main pages share the same header/footer markup; keep their navigation links in sync.

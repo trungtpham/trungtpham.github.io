@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Technical Blog — Trung Pham</title>
+  <meta name="description" content="Technical writing by Trung Pham on robotics, foundation models, and physical intelligence.">
+  <link rel="canonical" href="https://trungtpham.github.io/blog.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+
+  <meta name="theme-color" content="#fafaf9">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        document.documentElement.setAttribute('data-theme', saved || 'light');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css?v=20261212a">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="./">Trung Pham</a>
+      <ul class="nav-links">
+        <li><a href="./">About</a></li>
+        <li><a href="publications.html">Publications</a></li>
+        <li><a href="blog.html" aria-current="page">Technical Blog</a></li>
+        <li><a href="resume.html">Resume</a></li>
+        <li>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="content">
+    <section class="prose">
+      <h1>Technical Blog</h1>
+      <p style="color:var(--text-muted)">Technical writing and interactive explorations of robotics, foundation models, and physical intelligence.</p>
+    </section>
+
+    <section aria-label="Blog posts" class="blog-posts">
+      <!-- Add future posts here, newest first. -->
+      <article class="blog-post">
+        <p class="pub-venue"><time datetime="2026-09">September 2026</time> · Interactive research dashboard</p>
+        <h2><a href="robotics-foundation-models/">Robotic Foundation Models for Physical Intelligence</a></h2>
+        <p>An interactive guide to model architectures, datasets, reinforcement learning, simulation, and evaluation for physical intelligence.</p>
+        <a href="robotics-foundation-models/">Explore the dashboard <span aria-hidden="true">→</span></a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© <span id="year"></span> Trung Pham</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/theme.js?v=20260816a" defer></script>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

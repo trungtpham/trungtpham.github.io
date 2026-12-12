@@ -201,7 +201,10 @@
     .site-bar a { border-bottom: none; color: var(--muted); }
     .site-bar a:hover { color: var(--accent-ink); }
     .site-bar .current { color: var(--text); border-bottom: 1px solid var(--accent); }
-    .site-bar .links { display: flex; gap: .85rem; }
+    .site-bar .links { display: flex; flex-wrap: wrap; gap: .85rem; }
+    @media screen and (max-width: 640px) {
+      .site-bar { flex-wrap: wrap; padding: .7rem 1rem 0; }
+    }
 
     @page { size: Letter; margin: 0.55in 0.6in 0.55in; }
     @media print {
@@ -223,6 +226,7 @@
     <span class="links">
       <a href="./">About</a>
       <a href="publications.html">Publications</a>
+      <a href="blog.html">Technical Blog</a>
       <a href="resume.html" class="current" aria-current="page">Resume</a>
       <a href="Trung_Pham_Resume.pdf">PDF</a>
     </span>
