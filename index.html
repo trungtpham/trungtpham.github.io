@@ -33,9 +33,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261212b">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261212c">
 </head>
 <body class="home-page">
+  <div class="intelligence-background" aria-hidden="true">
+    <div class="intelligence-art"></div>
+    <div class="intelligence-glow"></div>
+  </div>
+  <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" hidden>Pause background</button>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -193,6 +198,7 @@
     </div>
   </footer>
 
+  <script src="assets/js/background.js?v=20261212a" defer></script>
   <script src="assets/js/theme.js?v=20260816a" defer></script>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
